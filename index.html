@@ -51,6 +51,17 @@
       border-color: #F59E0B;
       color: #FFFFFF;
     }
+    .meal-card.selected-skip {
+      border-color: #64748B;
+      background-color: #F8FAFC;
+      box-shadow: 0 10px 25px -5px rgba(100, 116, 139, 0.18), 0 4px 10px -2px rgba(0, 51, 102, 0.06);
+      transform: translateY(-2px);
+    }
+    .meal-card.selected-skip .check-badge {
+      background-color: #475569;
+      border-color: #475569;
+      color: #FFFFFF;
+    }
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
@@ -74,7 +85,7 @@
         Josh課長感恩下午茶・<span class="text-amberGold">鹹甜大對決</span>
       </h1>
       <p class="mt-2.5 text-slate-200 text-sm sm:text-base leading-relaxed">
-        投什麼就吃什麼！請選擇您的所屬部門與姓名，並挑選出12/8(二)想享用的下午茶組合。
+        投什麼就吃什麼！請選擇您的所屬部門與姓名，並挑選出12/8(二)想享用的下午茶組合（若不方便享用也可選忍痛放棄喔）。
       </p>
 
       <div class="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-sky-100">
@@ -84,7 +95,7 @@
           </svg>
           <span>截止時間：<strong class="text-white font-semibold">懇請各位長官同仁在12/3(四)下班前登記完成</strong></span>
         </div>
-        <span class="px-2.5 py-0.5 rounded bg-navy-dark/60 text-amber-200 text-xs">一人可以選一個套餐喔OuO b</span>
+        <span class="px-2.5 py-0.5 rounded bg-navy-dark/60 text-amber-200 text-xs">一人可以選一個選項喔OuO b</span>
       </div>
     </div>
   </header>
@@ -149,7 +160,7 @@
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center gap-2.5">
               <span class="w-7 h-7 rounded-lg bg-navy text-white text-sm font-bold flex items-center justify-center">2</span>
-              <h2 class="text-lg font-bold text-navy">餐點二選一 <span class="text-rose-500 text-sm">*</span></h2>
+              <h2 class="text-lg font-bold text-navy">餐點選擇 <span class="text-rose-500 text-sm">*</span></h2>
             </div>
             <span class="text-xs font-medium text-slate-400">點擊卡片選擇</span>
           </div>
@@ -236,6 +247,31 @@
                 </p>
               </div>
             </div>
+
+            <!-- 第三個選項：忍痛放棄（橫跨兩欄精簡呈現） -->
+            <div id="cardSkip" onclick="selectMeal('忍痛放棄')" role="radio" aria-checked="false" tabindex="0"
+              class="meal-card sm:col-span-2 cursor-pointer rounded-2xl border-2 border-slate-200 bg-slate-50/70 p-4 sm:p-5 relative flex items-center justify-between gap-4 select-none hover:border-slate-400">
+              <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-slate-200/80 text-slate-600 flex items-center justify-center text-xl shrink-0">
+                  🥲
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-800">忍痛放棄</h3>
+                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 text-slate-600">不需訂餐</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    當天剛好請假、外出、飲食控制中，這份心意我收下了，不用幫我訂餐囉！
+                  </p>
+                </div>
+              </div>
+
+              <div class="check-badge w-7 h-7 rounded-full border-2 border-slate-300 bg-white text-transparent flex items-center justify-center shrink-0 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                </svg>
+              </div>
+            </div>
           </div>
 
           <input type="hidden" id="selectedMeal" name="selectedMeal" value="">
@@ -260,8 +296,8 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
             </svg>
           </div>
-          <h2 class="text-xl font-black tracking-wide">下午茶登記成功！West收到囉~ </h2>
-          <p class="text-emerald-100 text-xs sm:text-sm mt-1">歡迎截圖此畫面留存，方便當天向部門小幫手領取</p>
+          <h2 class="text-xl font-black tracking-wide">登記成功！West收到囉~ </h2>
+          <p class="text-emerald-100 text-xs sm:text-sm mt-1">歡迎截圖此畫面留存，如需修改可重新送出覆蓋</p>
         </div>
 
         <div class="p-6 space-y-4">
@@ -275,7 +311,7 @@
               <span id="resName" class="font-bold text-slate-900 text-right"></span>
             </div>
             <div class="flex justify-between items-start border-b border-slate-200 pb-2.5">
-              <span class="text-slate-500 shrink-0">登記餐點</span>
+              <span class="text-slate-500 shrink-0">登記選項</span>
               <span id="resMeal" class="font-bold text-amber-700 text-right ml-4"></span>
             </div>
             <div class="flex justify-between items-center text-xs text-slate-400 pt-0.5">
@@ -315,24 +351,28 @@
           <h3 class="text-base font-bold text-navy">即時點餐統計看板</h3>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="bg-navy-soft rounded-xl p-3.5 border border-navy/10">
-            <div class="text-xs text-slate-500 font-medium">已登記總人數</div>
+            <div class="text-xs text-slate-500 font-medium">已回覆總人數</div>
             <div id="statTotal" class="text-2xl font-black text-navy mt-1">0</div>
           </div>
           <div class="bg-orange-50 rounded-xl p-3.5 border border-orange-200/70">
-            <div class="text-xs text-orange-800 font-medium">🍗 虎標雞排＋隨機飲</div>
+            <div class="text-xs text-orange-800 font-medium">🍗 虎標雞排＋飲</div>
             <div id="statSalty" class="text-2xl font-black text-orange-700 mt-1">0</div>
           </div>
           <div class="bg-rose-50 rounded-xl p-3.5 border border-rose-200/70">
-            <div class="text-xs text-rose-800 font-medium">🥞 車輪餅 Set＋綠豆沙</div>
+            <div class="text-xs text-rose-800 font-medium">🥞 車輪餅＋綠豆沙</div>
             <div id="statSweet" class="text-2xl font-black text-rose-700 mt-1">0</div>
+          </div>
+          <div class="bg-slate-100 rounded-xl p-3.5 border border-slate-200">
+            <div class="text-xs text-slate-600 font-medium">🥲 忍痛放棄</div>
+            <div id="statSkip" class="text-2xl font-black text-slate-700 mt-1">0</div>
           </div>
         </div>
 
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">各部門登記人數分佈</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm" id="deptBreakdownList">
+          <div class="grid grid-cols-1 gap-2 text-sm" id="deptBreakdownList">
           </div>
         </div>
       </div>
@@ -345,7 +385,7 @@
   </footer>
 
   <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwxFQ08uwuF-CiZ0JImJeMa-ddtyLnSve43ez0TkUczWeli9Q0Ty4nrosjyIJzTR2aJWA/exec";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyJyUW0BcfopRarFVEBdy2FPPEQcg3G5DRgGCpGBSojPs1pv92fgkML9ujV1dUbLojvIQ/exec";
 
     const DEPARTMENTS = [
       "運務部",
@@ -358,7 +398,7 @@
     let currentMeal = "";
 
     window.onload = function () {
-      renderStatsUI({ total: 0, salty: 0, sweet: 0, departments: {} });
+      renderStatsUI({ total: 0, salty: 0, sweet: 0, skip: 0, departments: {} });
       fetchSheetStats();
     };
 
@@ -396,21 +436,28 @@
 
       const cardSalty = document.getElementById("cardSalty");
       const cardSweet = document.getElementById("cardSweet");
+      const cardSkip = document.getElementById("cardSkip");
+
+      cardSalty.classList.remove("selected");
+      cardSalty.setAttribute("aria-checked", "false");
+      cardSweet.classList.remove("selected");
+      cardSweet.setAttribute("aria-checked", "false");
+      cardSkip.classList.remove("selected-skip");
+      cardSkip.setAttribute("aria-checked", "false");
 
       if (mealValue.startsWith("鹹食")) {
         cardSalty.classList.add("selected");
         cardSalty.setAttribute("aria-checked", "true");
-        cardSweet.classList.remove("selected");
-        cardSweet.setAttribute("aria-checked", "false");
-      } else {
+      } else if (mealValue.startsWith("甜食")) {
         cardSweet.classList.add("selected");
         cardSweet.setAttribute("aria-checked", "true");
-        cardSalty.classList.remove("selected");
-        cardSalty.setAttribute("aria-checked", "false");
+      } else {
+        cardSkip.classList.add("selected-skip");
+        cardSkip.setAttribute("aria-checked", "true");
       }
     }
 
-    ["cardSalty", "cardSweet"].forEach(id => {
+    ["cardSalty", "cardSweet", "cardSkip"].forEach(id => {
       document.getElementById(id).addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -441,22 +488,25 @@
       const total = data.total || 0;
       const saltyCount = data.salty || 0;
       const sweetCount = data.sweet || 0;
+      const skipCount = data.skip || 0;
       const deptMap = data.departments || {};
 
       document.getElementById("adminBadgeCount").textContent = `${total} 筆`;
       document.getElementById("statTotal").textContent = total;
       document.getElementById("statSalty").textContent = saltyCount;
       document.getElementById("statSweet").textContent = sweetCount;
+      document.getElementById("statSkip").textContent = skipCount;
 
       const deptListEl = document.getElementById("deptBreakdownList");
       deptListEl.innerHTML = DEPARTMENTS.map(dept => {
-        const stat = deptMap[dept] || { total: 0, salty: 0, sweet: 0 };
+        const stat = deptMap[dept] || { total: 0, salty: 0, sweet: 0, skip: 0 };
         return `
-          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
-            <span class="font-semibold text-slate-700 truncate pr-2">${dept}</span>
-            <div class="flex items-center gap-2 text-xs shrink-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <span class="font-semibold text-slate-700">${dept}</span>
+            <div class="flex items-center gap-1.5 text-xs shrink-0">
               <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800 font-bold">雞排 ${stat.salty}</span>
               <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">車輪餅 ${stat.sweet}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold">放棄 ${stat.skip || 0}</span>
               <span class="font-black text-navy w-10 text-right">${stat.total} 人</span>
             </div>
           </div>
@@ -482,7 +532,7 @@
         return;
       }
       if (!meal) {
-        showToast("請點選「鹹食（虎標雞排）」或「甜食（車輪餅 Set）」！", "error");
+        showToast("請先點選「鹹食」、「甜食」或「忍痛放棄」！", "error");
         return;
       }
 
@@ -513,7 +563,7 @@
 
         setTimeout(fetchSheetStats, 800);
         displaySuccessCard(payload);
-        showToast("點餐登記已成功送出！", "success");
+        showToast("登記已成功送出！", "success");
 
       } catch (err) {
         console.error("送出發生錯誤:", err);
@@ -542,6 +592,7 @@
 
       document.getElementById("cardSalty").classList.remove("selected");
       document.getElementById("cardSweet").classList.remove("selected");
+      document.getElementById("cardSkip").classList.remove("selected-skip");
 
       document.getElementById("successSection").classList.add("hidden");
       document.getElementById("formSection").classList.remove("hidden");
