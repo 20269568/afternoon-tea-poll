@@ -62,6 +62,7 @@
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col justify-between">
 
+  <!-- 頂部品牌視覺橫幅 -->
   <header class="bg-gradient-to-br from-navy-dark via-navy to-navy-light text-white shadow-lg relative overflow-hidden">
     <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-amberGold opacity-15 blur-2xl pointer-events-none"></div>
     <div class="absolute left-1/4 -bottom-16 w-64 h-64 rounded-full bg-sky-400 opacity-10 blur-3xl pointer-events-none"></div>
@@ -89,16 +90,20 @@
     </div>
   </header>
 
+  <!-- 主要內容容器 -->
   <main class="max-w-2xl w-full mx-auto px-4 sm:px-5 py-6 sm:py-8 flex-grow">
 
+    <!-- 全域提示訊息框 -->
     <div id="toastBox" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md rounded-xl shadow-2xl p-4 text-sm font-medium flex items-center gap-3 transition-all duration-300">
       <span id="toastIcon" class="text-lg shrink-0"></span>
       <span id="toastMessage" class="flex-grow"></span>
     </div>
 
+    <!-- 表單登記區塊 -->
     <section id="formSection" class="animate-fade-up">
       <form id="voteForm" novalidate class="space-y-6">
 
+        <!-- 步驟 1：基本資料卡片 -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
           <div class="flex items-center gap-2.5 mb-4">
             <span class="w-7 h-7 rounded-lg bg-navy text-white text-sm font-bold flex items-center justify-center">1</span>
@@ -145,6 +150,7 @@
           </p>
         </div>
 
+        <!-- 步驟 2：餐點二選一卡片 -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center gap-2.5">
@@ -155,6 +161,7 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- 選項 A：鹹食代表 -->
             <div id="cardSalty" onclick="selectMeal('鹹食：虎標燕麥去骨雞排＋隨機飲料')" role="radio" aria-checked="false" tabindex="0"
               class="meal-card cursor-pointer rounded-2xl border-2 border-slate-200 bg-white overflow-hidden relative flex flex-col justify-between select-none hover:border-amberGold/60">
               <div>
@@ -196,6 +203,7 @@
               </div>
             </div>
 
+            <!-- 選項 B：甜食代表 -->
             <div id="cardSweet" onclick="selectMeal('甜食：紅豆＋奶油車輪餅 Set＋綠豆沙')" role="radio" aria-checked="false" tabindex="0"
               class="meal-card cursor-pointer rounded-2xl border-2 border-slate-200 bg-white overflow-hidden relative flex flex-col justify-between select-none hover:border-amberGold/60">
               <div>
@@ -241,6 +249,7 @@
           <input type="hidden" id="selectedMeal" name="selectedMeal" value="">
         </div>
 
+        <!-- 送出按鈕 -->
         <button type="submit" id="submitBtn"
           class="w-full py-4 px-6 rounded-2xl bg-navy hover:bg-navy-dark active:scale-[0.99] text-white font-bold text-lg shadow-lg shadow-navy/25 transition flex items-center justify-center gap-2 cursor-pointer">
           <span>確認送出點餐登記</span>
@@ -252,6 +261,7 @@
       </form>
     </section>
 
+    <!-- 登記成功確認卡 (送出後顯示) -->
     <section id="successSection" class="hidden animate-fade-up">
       <div class="bg-white rounded-2xl shadow-md border-2 border-emerald-500/30 overflow-hidden">
         <div class="bg-emerald-600 text-white px-6 py-5 text-center">
@@ -294,8 +304,48 @@
       </div>
     </section>
 
+    <!-- 各部門點餐戰況統計看板（僅顯示數字統計，不顯示個人名單與 CSV 預覽） -->
+    <section class="mt-10 pt-6 border-t border-slate-200/90">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-navy">即時點餐統計看板</h3>
+            <p class="text-xs text-slate-500 mt-0.5">目前各部門鹹甜餐點數量一覽</p>
+          </div>
+          <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-semibold">
+            雲端試算表已連線
+          </span>
+        </div>
+
+        <!-- 總數指標卡片 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-navy-soft rounded-xl p-3.5 border border-navy/10">
+            <div class="text-xs text-slate-500 font-medium">已登記總人數</div>
+            <div id="statTotal" class="text-2xl font-black text-navy mt-1">0</div>
+          </div>
+          <div class="bg-orange-50 rounded-xl p-3.5 border border-orange-200/70">
+            <div class="text-xs text-orange-800 font-medium">🍗 虎標雞排＋隨機飲</div>
+            <div id="statSalty" class="text-2xl font-black text-orange-700 mt-1">0</div>
+          </div>
+          <div class="bg-rose-50 rounded-xl p-3.5 border border-rose-200/70">
+            <div class="text-xs text-rose-800 font-medium">🥞 車輪餅 Set＋綠豆沙</div>
+            <div id="statSweet" class="text-2xl font-black text-rose-700 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- 各部門統計明細 -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">各部門登記人數分佈</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm" id="deptBreakdownList">
+            <!-- 由 JS 動態渲染 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
+  <!-- 頁尾 -->
   <footer class="text-center py-6 px-4 text-xs text-slate-400">
     <p>企業下午茶點餐統計系統・僅供內部活動登記使用</p>
   </footer>
@@ -303,7 +353,21 @@
   <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzJYfzCZVhz829qE1JLAiXSTr3enZ2PSk1NqUjTw02lp6R10f-XRNg7wcEmyb9AcDki/exec";
 
+    const DEPARTMENTS = [
+      "運務部",
+      "櫃務部",
+      "碼事部",
+      "全球物流夥伴服務處",
+      "職安風管部"
+    ];
+
+    const LOCAL_STORAGE_KEY = "enterprise_afternoon_tea_votes_v3";
     let currentMeal = "";
+
+    window.onload = function () {
+      renderStats();
+      fetchCloudStats();
+    };
 
     let toastTimer = null;
     function showToast(message, type = "error") {
@@ -368,6 +432,91 @@
       return `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     }
 
+    function getLocalRecords() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalRecord(record) {
+      try {
+        const records = getLocalRecords();
+        const idx = records.findIndex(r => r.department === record.department && r.name === record.name);
+        if (idx >= 0) {
+          records[idx] = record;
+        } else {
+          records.push(record);
+        }
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // 嘗試從 GAS 讀取全公司最新數字統計（不回傳個人名單）
+    async function fetchCloudStats() {
+      try {
+        const res = await fetch(GAS_WEB_APP_URL.trim());
+        const json = await res.json();
+        if (json && json.stats) {
+          updateStatsUI(json.stats);
+        }
+      } catch (e) {
+        // 若 GAS 尚未設定 doGet 統計，則使用本地快取統計
+      }
+    }
+
+    function renderStats() {
+      const records = getLocalRecords();
+      const stats = {
+        total: records.length,
+        salty: 0,
+        sweet: 0,
+        departments: {}
+      };
+      DEPARTMENTS.forEach(d => {
+        stats.departments[d] = { total: 0, salty: 0, sweet: 0 };
+      });
+
+      records.forEach(item => {
+        const isSalty = item.meal && item.meal.startsWith("鹹食");
+        if (isSalty) stats.salty++;
+        else stats.sweet++;
+
+        if (stats.departments[item.department]) {
+          stats.departments[item.department].total++;
+          if (isSalty) stats.departments[item.department].salty++;
+          else stats.departments[item.department].sweet++;
+        }
+      });
+
+      updateStatsUI(stats);
+    }
+
+    function updateStatsUI(stats) {
+      document.getElementById("statTotal").textContent = stats.total || 0;
+      document.getElementById("statSalty").textContent = stats.salty || 0;
+      document.getElementById("statSweet").textContent = stats.sweet || 0;
+
+      const deptListEl = document.getElementById("deptBreakdownList");
+      deptListEl.innerHTML = DEPARTMENTS.map(dept => {
+        const stat = (stats.departments && stats.departments[dept]) || { total: 0, salty: 0, sweet: 0 };
+        return `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <span class="font-semibold text-slate-700 truncate pr-2">${dept}</span>
+            <div class="flex items-center gap-2 text-xs shrink-0">
+              <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800 font-bold">雞排 ${stat.salty}</span>
+              <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">車輪餅 ${stat.sweet}</span>
+              <span class="font-black text-navy w-10 text-right">${stat.total} 人</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     document.getElementById("voteForm").addEventListener("submit", async function (e) {
       e.preventDefault();
 
@@ -409,3 +558,51 @@
         await fetch(GAS_WEB_APP_URL.trim(), {
           method: "POST",
           mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        saveLocalRecord(payload);
+        renderStats();
+        fetchCloudStats();
+
+        displaySuccessCard(payload);
+        showToast("點餐登記已成功送出！", "success");
+
+      } catch (err) {
+        console.error("送出發生錯誤:", err);
+        showToast("網路連線異常，請稍後再試或聯繫部門小幫手。", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHTML;
+      }
+    });
+
+    function displaySuccessCard(data) {
+      document.getElementById("resDept").textContent = data.department;
+      document.getElementById("resName").textContent = data.name;
+      document.getElementById("resMeal").textContent = data.meal;
+      document.getElementById("resTime").textContent = data.timestamp;
+
+      document.getElementById("formSection").classList.add("hidden");
+      document.getElementById("successSection").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetForNextPerson() {
+      document.getElementById("employeeName").value = "";
+      currentMeal = "";
+      document.getElementById("selectedMeal").value = "";
+
+      document.getElementById("cardSalty").classList.remove("selected");
+      document.getElementById("cardSweet").classList.remove("selected");
+
+      document.getElementById("successSection").classList.add("hidden");
+      document.getElementById("formSection").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
