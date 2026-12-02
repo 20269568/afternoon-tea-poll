@@ -96,11 +96,6 @@
       <span id="toastMessage" class="flex-grow"></span>
     </div>
 
-    <!-- 表單上方精簡一行部門品項統計 -->
-    <div id="topDeptLine" class="mb-5 px-4 py-2.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs text-xs text-slate-600 leading-relaxed">
-      載入部門統計中...
-    </div>
-
     <section id="formSection" class="animate-fade-up">
       <form id="voteForm" novalidate class="space-y-6">
 
@@ -299,6 +294,73 @@
       </div>
     </section>
 
+    <section class="mt-10 pt-6 border-t border-slate-200/90">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="toggleAdminPanel()"
+          class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-500 hover:text-navy transition cursor-pointer py-1.5 px-3 rounded-lg hover:bg-slate-200/60">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+          </svg>
+          <span>主辦人 / 小幫手統計與匯出專區</span>
+          <span id="adminBadgeCount" class="px-2 py-0.5 rounded-full bg-navy text-white text-xs font-bold">0 筆</span>
+        </button>
+
+        <span id="storageModeTag" class="text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-600">
+          本地預覽儲存模式
+        </span>
+      </div>
+
+      <div id="adminPanel" class="hidden mt-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5 animate-fade-up">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-navy">即時點餐統計看板</h3>
+            <p class="text-xs text-slate-500 mt-0.5">可直接複製 CSV 格式進行全公司名單比對與未投票篩選</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="copyCsvData()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amberGold hover:bg-amberGold-hover text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+              </svg>
+              <span>一鍵複製 CSV 比對格式</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-navy-soft rounded-xl p-3.5 border border-navy/10">
+            <div class="text-xs text-slate-500 font-medium">已登記總人數</div>
+            <div id="statTotal" class="text-2xl font-black text-navy mt-1">0</div>
+          </div>
+          <div class="bg-orange-50 rounded-xl p-3.5 border border-orange-200/70">
+            <div class="text-xs text-orange-800 font-medium">🍗 虎標雞排＋隨機飲</div>
+            <div id="statSalty" class="text-2xl font-black text-orange-700 mt-1">0</div>
+          </div>
+          <div class="bg-rose-50 rounded-xl p-3.5 border border-rose-200/70">
+            <div class="text-xs text-rose-800 font-medium">🥞 車輪餅 Set＋綠豆沙</div>
+            <div id="statSweet" class="text-2xl font-black text-rose-700 mt-1">0</div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">各部門登記人數分佈</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm" id="deptBreakdownList">
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="csvPreviewBox" class="text-xs font-bold text-slate-600">
+              CSV 匯出預覽（格式：部門,姓名,餐點選擇,送出時間）
+            </label>
+          </div>
+          <textarea id="csvPreviewBox" rows="5" readonly
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-mono text-slate-700 focus:outline-none"
+            placeholder="目前尚無登記資料..."></textarea>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="text-center py-6 px-4 text-xs text-slate-400">
@@ -316,33 +378,24 @@
       "職安風管部"
     ];
 
+    const LOCAL_STORAGE_KEY = "enterprise_afternoon_tea_votes_v2";
+
     let currentMeal = "";
 
     window.onload = function () {
-      refreshTopDeptLine();
+      updateStorageTag();
+      renderAdminStats();
     };
 
-    function renderTopDeptLine(summary) {
-      const el = document.getElementById("topDeptLine");
-      const parts = DEPARTMENTS.map(dept => {
-        const s = (summary && summary[dept]) || { salty: 0, sweet: 0 };
-        return `<strong class="text-navy">${dept}</strong>：雞排 ${s.salty} / 車輪餅 ${s.sweet}`;
-      });
-      el.innerHTML = parts.join(" ｜ ");
-    }
-
-    async function refreshTopDeptLine() {
-      try {
-        const res = await fetch(GAS_WEB_APP_URL.trim(), { cache: "no-store" });
-        const json = await res.json();
-        if (json && json.ok && json.summary) {
-          renderTopDeptLine(json.summary);
-          return;
-        }
-      } catch (e) {
-        // 若尚未部署新版本 doGet，先顯示 0
+    function updateStorageTag() {
+      const tag = document.getElementById("storageModeTag");
+      if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.trim() !== "") {
+        tag.textContent = "雲端試算表已連線";
+        tag.className = "text-[11px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-medium";
+      } else {
+        tag.textContent = "本地預覽儲存模式";
+        tag.className = "text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-600";
       }
-      renderTopDeptLine(null);
     }
 
     let toastTimer = null;
@@ -408,6 +461,26 @@
       return `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     }
 
+    function getLocalRecords() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        console.error("讀取本地紀錄失敗:", e);
+        return [];
+      }
+    }
+
+    function saveLocalRecord(record) {
+      try {
+        const records = getLocalRecords();
+        records.push(record);
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {
+        console.error("寫入本地紀錄失敗:", e);
+      }
+    }
+
     document.getElementById("voteForm").addEventListener("submit", async function (e) {
       e.preventDefault();
 
@@ -446,16 +519,20 @@
       submitBtn.innerHTML = `<span>資料傳送中...</span>`;
 
       try {
-        await fetch(GAS_WEB_APP_URL.trim(), {
-          method: "POST",
-          mode: "no-cors",
-          headers: {
-            "Content-Type": "text/plain"
-          },
-          body: JSON.stringify(payload)
-        });
+        if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.trim() !== "") {
+          await fetch(GAS_WEB_APP_URL.trim(), {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+              "Content-Type": "text/plain"
+            },
+            body: JSON.stringify(payload)
+          });
+        }
 
-        setTimeout(refreshTopDeptLine, 800);
+        saveLocalRecord(payload);
+        renderAdminStats();
+
         displaySuccessCard(payload);
         showToast("點餐登記已成功送出！", "success");
 
@@ -489,8 +566,92 @@
 
       document.getElementById("successSection").classList.add("hidden");
       document.getElementById("formSection").classList.remove("hidden");
-      refreshTopDeptLine();
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleAdminPanel() {
+      const panel = document.getElementById("adminPanel");
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) {
+        renderAdminStats();
+      }
+    }
+
+    function renderAdminStats() {
+      const records = getLocalRecords();
+      const total = records.length;
+
+      let saltyCount = 0;
+      let sweetCount = 0;
+
+      const deptMap = {};
+      DEPARTMENTS.forEach(d => {
+        deptMap[d] = { total: 0, salty: 0, sweet: 0 };
+      });
+
+      records.forEach(item => {
+        const isSalty = item.meal && item.meal.startsWith("鹹食");
+        if (isSalty) {
+          saltyCount++;
+        } else {
+          sweetCount++;
+        }
+
+        if (deptMap[item.department]) {
+          deptMap[item.department].total++;
+          if (isSalty) deptMap[item.department].salty++;
+          else deptMap[item.department].sweet++;
+        }
+      });
+
+      document.getElementById("adminBadgeCount").textContent = `${total} 筆`;
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statSalty").textContent = saltyCount;
+      document.getElementById("statSweet").textContent = sweetCount;
+
+      const deptListEl = document.getElementById("deptBreakdownList");
+      deptListEl.innerHTML = DEPARTMENTS.map(dept => {
+        const stat = deptMap[dept];
+        return `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <span class="font-semibold text-slate-700 truncate pr-2">${dept}</span>
+            <div class="flex items-center gap-2 text-xs shrink-0">
+              <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800 font-bold">雞排 ${stat.salty}</span>
+              <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">車輪餅 ${stat.sweet}</span>
+              <span class="font-black text-navy w-10 text-right">${stat.total} 人</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const header = "部門,姓名,餐點選擇,送出時間";
+      const rows = records.map(r => {
+        const clean = str => String(str || "").replace(/,/g, "，").replace(/\n/g, " ");
+        return `${clean(r.department)},${clean(r.name)},${clean(r.meal)},${clean(r.timestamp)}`;
+      });
+
+      document.getElementById("csvPreviewBox").value = records.length > 0 ? [header, ...rows].join("\n") : "";
+    }
+
+    function copyCsvData() {
+      const box = document.getElementById("csvPreviewBox");
+      if (!box.value.trim()) {
+        showToast("目前還沒有任何投票紀錄可以複製喔！", "info");
+        return;
+      }
+
+      box.select();
+      box.setSelectionRange(0, 99999);
+      try {
+        const successful = document.execCommand("copy");
+        if (successful) {
+          showToast("已複製 CSV 名單！可直接貼上進行比對。", "success");
+        } else {
+          showToast("複製失敗，請手動全選文字框內容複製。", "error");
+        }
+      } catch (err) {
+        showToast("複製失敗，請手動全選文字框內容複製。", "error");
+      }
     }
   </script>
 </body>
