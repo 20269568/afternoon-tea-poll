@@ -305,8 +305,8 @@
           <span id="adminBadgeCount" class="px-2 py-0.5 rounded-full bg-navy text-white text-xs font-bold">0 筆</span>
         </button>
 
-        <span id="storageModeTag" class="text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-600">
-          本地預覽儲存模式
+        <span id="storageModeTag" class="text-[11px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-medium">
+          雲端試算表即時統計
         </span>
       </div>
 
@@ -355,25 +355,12 @@
       "職安風管部"
     ];
 
-    const LOCAL_STORAGE_KEY = "enterprise_afternoon_tea_votes_v2";
-
     let currentMeal = "";
 
     window.onload = function () {
-      updateStorageTag();
-      renderAdminStats();
+      renderStatsUI({ total: 0, salty: 0, sweet: 0, departments: {} });
+      fetchSheetStats();
     };
-
-    function updateStorageTag() {
-      const tag = document.getElementById("storageModeTag");
-      if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.trim() !== "") {
-        tag.textContent = "雲端試算表已連線";
-        tag.className = "text-[11px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-medium";
-      } else {
-        tag.textContent = "本地預覽儲存模式";
-        tag.className = "text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-600";
-      }
-    }
 
     let toastTimer = null;
     function showToast(message, type = "error") {
@@ -438,24 +425,43 @@
       return `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     }
 
-    function getLocalRecords() {
+    async function fetchSheetStats() {
       try {
-        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
+        const res = await fetch(GAS_WEB_APP_URL.trim(), { cache: "no-store" });
+        const data = await res.json();
+        if (data && data.ok) {
+          renderStatsUI(data);
+        }
       } catch (e) {
-        console.error("讀取本地紀錄失敗:", e);
-        return [];
+        console.error("讀取試算表統計失敗:", e);
       }
     }
 
-    function saveLocalRecord(record) {
-      try {
-        const records = getLocalRecords();
-        records.push(record);
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(records));
-      } catch (e) {
-        console.error("寫入本地紀錄失敗:", e);
-      }
+    function renderStatsUI(data) {
+      const total = data.total || 0;
+      const saltyCount = data.salty || 0;
+      const sweetCount = data.sweet || 0;
+      const deptMap = data.departments || {};
+
+      document.getElementById("adminBadgeCount").textContent = `${total} 筆`;
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statSalty").textContent = saltyCount;
+      document.getElementById("statSweet").textContent = sweetCount;
+
+      const deptListEl = document.getElementById("deptBreakdownList");
+      deptListEl.innerHTML = DEPARTMENTS.map(dept => {
+        const stat = deptMap[dept] || { total: 0, salty: 0, sweet: 0 };
+        return `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <span class="font-semibold text-slate-700 truncate pr-2">${dept}</span>
+            <div class="flex items-center gap-2 text-xs shrink-0">
+              <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800 font-bold">雞排 ${stat.salty}</span>
+              <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">車輪餅 ${stat.sweet}</span>
+              <span class="font-black text-navy w-10 text-right">${stat.total} 人</span>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     document.getElementById("voteForm").addEventListener("submit", async function (e) {
@@ -496,20 +502,16 @@
       submitBtn.innerHTML = `<span>資料傳送中...</span>`;
 
       try {
-        if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.trim() !== "") {
-          await fetch(GAS_WEB_APP_URL.trim(), {
-            method: "POST",
-            mode: "no-cors",
-            headers: {
-              "Content-Type": "text/plain"
-            },
-            body: JSON.stringify(payload)
-          });
-        }
+        await fetch(GAS_WEB_APP_URL.trim(), {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain"
+          },
+          body: JSON.stringify(payload)
+        });
 
-        saveLocalRecord(payload);
-        renderAdminStats();
-
+        setTimeout(fetchSheetStats, 800);
         displaySuccessCard(payload);
         showToast("點餐登記已成功送出！", "success");
 
@@ -543,6 +545,7 @@
 
       document.getElementById("successSection").classList.add("hidden");
       document.getElementById("formSection").classList.remove("hidden");
+      fetchSheetStats();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -550,56 +553,8 @@
       const panel = document.getElementById("adminPanel");
       panel.classList.toggle("hidden");
       if (!panel.classList.contains("hidden")) {
-        renderAdminStats();
+        fetchSheetStats();
       }
-    }
-
-    function renderAdminStats() {
-      const records = getLocalRecords();
-      const total = records.length;
-
-      let saltyCount = 0;
-      let sweetCount = 0;
-
-      const deptMap = {};
-      DEPARTMENTS.forEach(d => {
-        deptMap[d] = { total: 0, salty: 0, sweet: 0 };
-      });
-
-      records.forEach(item => {
-        const isSalty = item.meal && item.meal.startsWith("鹹食");
-        if (isSalty) {
-          saltyCount++;
-        } else {
-          sweetCount++;
-        }
-
-        if (deptMap[item.department]) {
-          deptMap[item.department].total++;
-          if (isSalty) deptMap[item.department].salty++;
-          else deptMap[item.department].sweet++;
-        }
-      });
-
-      document.getElementById("adminBadgeCount").textContent = `${total} 筆`;
-      document.getElementById("statTotal").textContent = total;
-      document.getElementById("statSalty").textContent = saltyCount;
-      document.getElementById("statSweet").textContent = sweetCount;
-
-      const deptListEl = document.getElementById("deptBreakdownList");
-      deptListEl.innerHTML = DEPARTMENTS.map(dept => {
-        const stat = deptMap[dept];
-        return `
-          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
-            <span class="font-semibold text-slate-700 truncate pr-2">${dept}</span>
-            <div class="flex items-center gap-2 text-xs shrink-0">
-              <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800 font-bold">雞排 ${stat.salty}</span>
-              <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">車輪餅 ${stat.sweet}</span>
-              <span class="font-black text-navy w-10 text-right">${stat.total} 人</span>
-            </div>
-          </div>
-        `;
-      }).join("");
     }
   </script>
 </body>
