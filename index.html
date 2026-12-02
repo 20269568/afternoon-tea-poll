@@ -4,9 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Josh課長感恩下午茶・鹹甜大對決 | 餐點登記系統</title>
-  <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入 Google Fonts: Noto Sans TC 與 Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -35,7 +33,6 @@
     }
   </script>
   <style>
-    /* 自訂平滑過渡與選中卡片樣式 */
     body {
       background-color: #F4F7FA;
       -webkit-tap-highlight-color: transparent;
@@ -54,7 +51,6 @@
       border-color: #F59E0B;
       color: #FFFFFF;
     }
-    /* 進場動畫 */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
@@ -66,9 +62,7 @@
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col justify-between">
 
-  <!-- 頂部品牌視覺橫幅 -->
   <header class="bg-gradient-to-br from-navy-dark via-navy to-navy-light text-white shadow-lg relative overflow-hidden">
-    <!-- 裝飾幾何光暈 -->
     <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-amberGold opacity-15 blur-2xl pointer-events-none"></div>
     <div class="absolute left-1/4 -bottom-16 w-64 h-64 rounded-full bg-sky-400 opacity-10 blur-3xl pointer-events-none"></div>
 
@@ -83,7 +77,6 @@
         投什麼就吃什麼！請選擇您的所屬部門與姓名，並挑選出12/8(二)想享用的下午茶組合。
       </p>
 
-      <!-- 截止時間與提醒資訊列 -->
       <div class="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-sky-100">
         <div class="flex items-center gap-1.5">
           <svg class="w-4 h-4 text-amberGold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -96,20 +89,16 @@
     </div>
   </header>
 
-  <!-- 主要內容容器 -->
   <main class="max-w-2xl w-full mx-auto px-4 sm:px-5 py-6 sm:py-8 flex-grow">
 
-    <!-- 全域提示訊息框 (取代 alert) -->
     <div id="toastBox" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md rounded-xl shadow-2xl p-4 text-sm font-medium flex items-center gap-3 transition-all duration-300">
       <span id="toastIcon" class="text-lg shrink-0"></span>
       <span id="toastMessage" class="flex-grow"></span>
     </div>
 
-    <!-- 表單登記區塊 -->
     <section id="formSection" class="animate-fade-up">
       <form id="voteForm" novalidate class="space-y-6">
 
-        <!-- 步驟 1：基本資料卡片 -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
           <div class="flex items-center gap-2.5 mb-4">
             <span class="w-7 h-7 rounded-lg bg-navy text-white text-sm font-bold flex items-center justify-center">1</span>
@@ -117,7 +106,6 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- 所屬部門 -->
             <div>
               <label for="department" class="block text-sm font-semibold text-slate-700 mb-1.5">
                 所屬部門 <span class="text-rose-500">*</span>
@@ -140,7 +128,6 @@
               </div>
             </div>
 
-            <!-- 員工姓名 -->
             <div>
               <label for="employeeName" class="block text-sm font-semibold text-slate-700 mb-1.5">
                 員工姓名 / 英文名 <span class="text-rose-500">*</span>
@@ -158,7 +145,6 @@
           </p>
         </div>
 
-        <!-- 步驟 2：餐點二選一卡片 -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center gap-2.5">
@@ -169,23 +155,19 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- 選項 A：鹹食代表 -->
             <div id="cardSalty" onclick="selectMeal('鹹食：虎標燕麥去骨雞排＋隨機飲料')" role="radio" aria-checked="false" tabindex="0"
               class="meal-card cursor-pointer rounded-2xl border-2 border-slate-200 bg-white overflow-hidden relative flex flex-col justify-between select-none hover:border-amberGold/60">
               <div>
-                <!-- 真實產品照片區 -->
                 <div class="relative w-full h-48 sm:h-52 bg-amber-50 overflow-hidden">
                   <img src="image_4d5711.jpg" alt="貳虎 虎標燕麥去骨雞排"
                     onerror="this.onerror=null; this.src='https://placehold.co/600x420/FEF3C7/92400E?text=%E8%99%8E%E6%A8%99%E7%87%95%E9%BA%A5%E5%8E%BB%E9%AA%A8%E9%9B%9E%E6%8E%92';"
                     class="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-105">
                   <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none"></div>
 
-                  <!-- 左上角鹹食標籤 -->
                   <span class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-600/95 text-white text-xs font-bold shadow">
                     🍗 鹹食套餐
                   </span>
 
-                  <!-- 右上角勾選圓圈 -->
                   <div class="check-badge absolute top-3 right-3 w-7 h-7 rounded-full border-2 border-white bg-white/85 backdrop-blur-xs text-transparent flex items-center justify-center shadow transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
@@ -197,7 +179,6 @@
                   </span>
                 </div>
 
-                <!-- 文字內容區 -->
                 <div class="p-4 sm:p-5 pb-2">
                   <h3 class="text-lg font-extrabold text-slate-900 leading-snug">
                     虎標燕麥去骨雞排＋隨機飲料
@@ -215,23 +196,19 @@
               </div>
             </div>
 
-            <!-- 選項 B：甜食代表 -->
             <div id="cardSweet" onclick="selectMeal('甜食：紅豆＋奶油車輪餅 Set＋綠豆沙')" role="radio" aria-checked="false" tabindex="0"
               class="meal-card cursor-pointer rounded-2xl border-2 border-slate-200 bg-white overflow-hidden relative flex flex-col justify-between select-none hover:border-amberGold/60">
               <div>
-                <!-- 真實產品照片區 -->
                 <div class="relative w-full h-48 sm:h-52 bg-rose-50 overflow-hidden">
                   <img src="image_4d570a.jpg" alt="紅豆＋奶油車輪餅 Set＋綠豆沙"
                     onerror="this.onerror=null; this.src='https://placehold.co/600x420/FFE4E6/9F1239?text=%E7%B4%85%E8%B1%86%EF%BC%8B%E5%A5%B6%E6%B2%B9%E8%BB%8A%E8%BC%AA%E9%A4%85+Set';"
                     class="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-105">
                   <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none"></div>
 
-                  <!-- 左上角甜食標籤 -->
                   <span class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600/95 text-white text-xs font-bold shadow">
                     🥞 甜食 Set
                   </span>
 
-                  <!-- 右上角勾選圓圈 -->
                   <div class="check-badge absolute top-3 right-3 w-7 h-7 rounded-full border-2 border-white bg-white/85 backdrop-blur-xs text-transparent flex items-center justify-center shadow transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
@@ -243,7 +220,6 @@
                   </span>
                 </div>
 
-                <!-- 文字內容區 -->
                 <div class="p-4 sm:p-5 pb-2">
                   <h3 class="text-lg font-extrabold text-slate-900 leading-snug">
                     紅豆＋奶油車輪餅＋綠豆沙
@@ -262,11 +238,9 @@
             </div>
           </div>
 
-          <!-- 隱藏欄位紀錄餐點主選項 -->
           <input type="hidden" id="selectedMeal" name="selectedMeal" value="">
         </div>
 
-        <!-- 送出按鈕 -->
         <button type="submit" id="submitBtn"
           class="w-full py-4 px-6 rounded-2xl bg-navy hover:bg-navy-dark active:scale-[0.99] text-white font-bold text-lg shadow-lg shadow-navy/25 transition flex items-center justify-center gap-2 cursor-pointer">
           <span>確認送出點餐登記</span>
@@ -278,7 +252,6 @@
       </form>
     </section>
 
-    <!-- 登記成功確認卡 (送出後顯示) -->
     <section id="successSection" class="hidden animate-fade-up">
       <div class="bg-white rounded-2xl shadow-md border-2 border-emerald-500/30 overflow-hidden">
         <div class="bg-emerald-600 text-white px-6 py-5 text-center">
@@ -323,18 +296,15 @@
 
   </main>
 
-  <!-- 頁尾 -->
   <footer class="text-center py-6 px-4 text-xs text-slate-400">
     <p>企業下午茶點餐統計系統・僅供內部活動登記使用</p>
   </footer>
 
   <script>
-    // Google Apps Script 網址
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzJYfzCZVhz829qE1JLAiXSTr3enZ2PSk1NqUjTw02lp6R10f-XRNg7wcEmyb9AcDki/exec";
 
     let currentMeal = "";
 
-    // 顯示自訂提示訊息 (取代 alert)
     let toastTimer = null;
     function showToast(message, type = "error") {
       const box = document.getElementById("toastBox");
@@ -363,7 +333,6 @@
       }, 3200);
     }
 
-    // 選擇餐點卡片 (鹹食 vs 甜食)
     function selectMeal(mealValue) {
       currentMeal = mealValue;
       document.getElementById("selectedMeal").value = mealValue;
@@ -384,7 +353,6 @@
       }
     }
 
-    // 支援鍵盤 Enter / Space 觸發卡片選擇
     ["cardSalty", "cardSweet"].forEach(id => {
       document.getElementById(id).addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") {
@@ -394,14 +362,12 @@
       });
     });
 
-    // 取得格式化本地時間 (YYYY/MM/DD HH:mm:ss)
     function getFormattedTimestamp() {
       const now = new Date();
       const pad = n => String(n).padStart(2, "0");
       return `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     }
 
-    // 表單送出處理與防呆檢查
     document.getElementById("voteForm").addEventListener("submit", async function (e) {
       e.preventDefault();
 
@@ -461,7 +427,6 @@
       }
     });
 
-    // 渲染登記成功確認卡
     function displaySuccessCard(data) {
       document.getElementById("resDept").textContent = data.department;
       document.getElementById("resName").textContent = data.name;
@@ -473,7 +438,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // 重置表單供下一位同事填寫
     function resetForNextPerson() {
       document.getElementById("employeeName").value = "";
       currentMeal = "";
